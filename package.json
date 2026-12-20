@@ -1,0 +1,12 @@
+{
+  "name": "open-dj-metadata-reference",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "validate": "node validate.js"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0"
+  }
+}

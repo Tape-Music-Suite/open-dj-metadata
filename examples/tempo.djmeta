@@ -1,0 +1,20 @@
+{
+  "format": "djmeta",
+  "version": "0.1.0-draft.1",
+  "audio": {
+    "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "sampleRate": 48000,
+    "frames": 96000,
+    "decoder": "fixture-pcm-v1"
+  },
+  "components": {
+    "tempo": {
+      "source": {
+        "name": "Example",
+        "version": "1",
+        "method": "automatic"
+      },
+      "bpm": 120
+    }
+  }
+}

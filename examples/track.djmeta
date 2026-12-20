@@ -1,0 +1,39 @@
+{
+  "format": "djmeta",
+  "version": "0.1.0-draft.1",
+  "audio": {
+    "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "sampleRate": 48000,
+    "frames": 96000,
+    "decoder": "fixture-pcm-v1"
+  },
+  "components": {
+    "tempo": {
+      "source": {"name": "Example", "version": "1", "method": "automatic"},
+      "bpm": 120
+    },
+    "key": {
+      "source": {"name": "Example", "version": "1", "method": "automatic"},
+      "tonic": 9, "mode": "minor"
+    },
+    "waveform": {
+      "source": {"name": "Example", "version": "1", "method": "automatic"},
+      "windowFrames": 12000,
+      "peaks": [230, 40, 185, 35, 198, 29, 160, 12]
+    },
+    "grid": {
+      "source": {"name": "Example", "version": "1", "method": "manual"},
+      "beats": [
+        {"frame": 0, "beat": 1}, {"frame": 24000, "beat": 2},
+        {"frame": 48000, "beat": 3}, {"frame": 72000, "beat": 4}
+      ]
+    },
+    "preparation": {
+      "source": {"name": "Example", "version": "1", "method": "manual"},
+      "markers": [
+        {"kind": "hotCue", "frame": 0, "slot": 1, "label": "Intro", "color": "#00CC88"},
+        {"kind": "loop", "frame": 48000, "endFrame": 96000}
+      ]
+    }
+  }
+}
