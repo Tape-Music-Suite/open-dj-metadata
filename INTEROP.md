@@ -16,6 +16,13 @@ A user should be able to exchange useful fields even if neither application impl
 
 Use synthetic audio with a cue at 1 second, a loop ending at the last frame and a tempo change. Exchange through the target application's own import and export. Record application version, timing error in frames, slot mapping and fields dropped. Repeat with initial silence and a changed file digest. Report unsupported values instead of silently shifting cues. Share fixtures and results before asking maintainers for a new file extension.
 
+## Draft 3 changes to the Draft 2 mappings below
+
+- For openDJ XML, import a numbered Type 4 loop as kind loop with slot = Num + 1. Export Num = slot − 1. Keep Num −1 for an ordinary loop. Reject collisions and unsupported destination slots. For DJXML and USB, verify numbering before applying a similar rule.
+- Keep free-form notes separate from track comments. Never silently append private notes to exported tags.
+- Mixxx-style matching evidence may be represented by fingerprints and alignments if the producer knows the profile, both timelines and offset direction. Group IDs and scores remain local.
+- The [per-file checklist](ANALYSIS.md) covers the new components. No new vendor support is implied.
+
 ## Four integration profiles
 
 These proposals describe the boundary of each interface. **No application round trip has been verified.** A dash means no mapping established in the cited interface. Preserve unsupported data outside the closed Draft 2 document. Never infer identity from a library ID. See the [proposed ERD](MODEL.md) and [test vectors](examples/interop.json).

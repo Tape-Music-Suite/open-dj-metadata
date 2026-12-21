@@ -7,7 +7,7 @@
     "build": "tsc && cp schema/*.json dist/",
     "prepack": "npm run build"
   },
-  "version": "0.1.0-draft.2",
+  "version": "0.1.0-draft.3",
   "license": "MIT",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -18,7 +18,8 @@
     "INTEROP.md",
     "schema",
     "fixture.py",
-    "MODEL.md"
+    "MODEL.md",
+    "ANALYSIS.md"
   ],
   "repository": "https://github.com/Tape-Music-Suite/open-dj-metadata.git",
   "dependencies": {

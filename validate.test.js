@@ -55,3 +55,28 @@ for (const [name, mutate] of Object.entries({
   mutate(track.components)
   assert.throws(() => pack(track,blocks))
 })
+
+test('draft 3 preserves notes, numbered loops and matching evidence', () => {
+  const d = load('freeform')
+  assert.deepEqual(unpack(pack(d)).track,d)
+})
+for (const name of ['track','tempo','detail']) test('upgrade '+name, () => {
+  const d = load(name)
+  d.version = '0.1.0-draft.3'
+  validate(d)
+})
+for (const [name,mutate] of Object.entries({
+  legacy: d => d.version = '0.1.0-draft.2',
+  collision: d => d.components.preparation.markers[1].slot = 1,
+  memory: d => d.components.preparation.markers[0].kind = 'cue',
+  orphanEnd: d => d.components.annotations.items[0].endFrame = 20,
+  pastEnd: d => d.components.annotations.items[1].frame = d.audio.frames,
+  emptyRange: d => d.components.annotations.items[2].endFrame = 48000,
+  sourceOrigin: d => d.alignments[0].sourceOrigin = d.audio.frames,
+  targetOrigin: d => d.alignments[0].targetOrigin = d.alignments[0].target.frames,
+  revision: d => delete d.fingerprints[0].revision
+})) test('draft 3 fixture rejects '+name, () => {
+  const d = load('freeform')
+  mutate(d)
+  assert.throws(() => validate(d))
+})

@@ -7,7 +7,12 @@ export interface Source { name:string; version:string; method:'automatic'|'manua
 type WithSource<T> = T & { source:Source }
 export type Level = {windowFrames:number; sha256:string} &
   ({layout:'rgb'; edgesHz?:never} | {layout:'bands'; edgesHz:number[]})
+export interface AudioFile {sha256:string;sampleRate:number;frames:number;decoder:string}
+export interface Fingerprint {algorithm:string;revision:string;value:string}
+export type Alignment = WithSource<{target:AudioFile;sourceOrigin:number;targetOrigin:number}>
+export interface Annotation {label:string;text:string;frame?:number;endFrame?:number}
 export interface Components {
+  annotations?:WithSource<{items:Annotation[]}>
   tempo?:WithSource<{bpm:number}>
   key?:WithSource<{tonic:number; mode:'major'|'minor'}>
   waveform?:WithSource<{windowFrames:number; peaks:number[]}>
@@ -20,16 +25,20 @@ export interface Components {
 }
 export interface Track {
   format:'djmeta'
-  version:'0.1.0-draft.1'|'0.1.0-draft.2'
-  audio:{sha256:string;sampleRate:number;frames:number;decoder:string}
+  version:'0.1.0-draft.1'|'0.1.0-draft.2'|'0.1.0-draft.3'
+  audio:AudioFile
+  fingerprints?:Fingerprint[]
+  alignments?:Alignment[]
   components:Components
 }
 const ajv = new Ajv2020({ownProperties:true})
-const checks = [1,2].map(n => ajv.compile<Track>(JSON.parse(
+const checks = [1,2,3].map(n => ajv.compile<Track>(JSON.parse(
   readFileSync(new URL('./djmeta-0.1.0-draft.' + n + '.json', import.meta.url),'utf8')
 )))
 export function validate(data:unknown):Track {
-  const check = (data as Partial<Track> | null)?.version === '0.1.0-draft.1' ? checks[0] : checks[1]
+  const version = (data as Partial<Track> | null)?.version
+  const draft3 = version === '0.1.0-draft.3'
+  const check = draft3 ? checks[2] : version === '0.1.0-draft.1' ? checks[0] : checks[1]
   if (!check(data)) throw Error(ajv.errorsText(check.errors))
   const { audio: { frames }, components: { waveform, grid, preparation } } = data
   if (waveform && waveform.peaks.length !== Math.ceil(frames / waveform.windowFrames))
@@ -44,9 +53,21 @@ export function validate(data:unknown):Track {
     if (frame >= frames) throw Error('Marker outside audio')
     if (kind === 'loop' ? !(endFrame !== undefined && endFrame > frame && endFrame <= frames) : endFrame !== undefined)
       throw Error('Invalid loop boundary')
-    if (kind === 'hotCue' ? slot === undefined || slots.has(slot) : slot !== undefined)
-      throw Error('Invalid hot cue slot')
-    slots.add(slot)
+    if (kind === 'hotCue' && slot === undefined) throw Error('Missing hot cue slot')
+    if (slot !== undefined) {
+      if ((kind !== 'hotCue' && !(draft3 && kind === 'loop')) || slots.has(slot))
+        throw Error('Invalid or duplicate slot')
+      slots.add(slot)
+    }
+  }
+  for (const {frame,endFrame} of data.components.annotations?.items ?? []) {
+    if (frame !== undefined && frame >= frames) throw Error('Annotation outside audio')
+    if (endFrame !== undefined && (frame === undefined || endFrame <= frame || endFrame > frames))
+      throw Error('Invalid annotation interval')
+  }
+  for (const {sourceOrigin,targetOrigin,target} of data.alignments ?? []) {
+    if (sourceOrigin >= frames || targetOrigin >= target.frames)
+      throw Error('Alignment origin outside audio')
   }
   let end = 0
   for (const segment of data.components.phrases?.segments ?? []) {
