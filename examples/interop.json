@@ -1,0 +1,9 @@
+{
+  "xml": [
+    {"rate":48000, "leadMs":25, "startMs":1025, "num":0, "frame":48000, "slot":1},
+    {"rate":44100, "leadMs":0, "startMs":501, "num":7, "frame":22094, "slot":8}
+  ],
+  "hotLoop":{"rate":48000, "startMs":500, "endMs":1000, "num":2},
+  "alignment":{"sourceRate":44100, "targetRate":48000, "sourceOrigin":0, "targetOrigin":1200, "sourceFrame":44100, "targetFrame":49200},
+  "grid":{"rate":48000, "anchors":[[0,120],[1000,100]], "endMs":2200, "frames":[0,24000,48000,76800]}
+}

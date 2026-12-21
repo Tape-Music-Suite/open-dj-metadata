@@ -51,7 +51,7 @@ The CLI checks structure and cross-field rules for local fixtures. It does not o
 
 ## Detailed analysis and TypeScript SDK
 
-[Draft 2 manifest](examples/detail.djmeta) · [Portable ZIP](examples/detail.djmeta.zip) · [Interoperability notes](INTEROP.md)
+[Draft 2 manifest](examples/detail.djmeta) · [Portable ZIP](examples/detail.djmeta.zip) · [Interoperability notes](INTEROP.md) · [Proposed data model](MODEL.md)
 
 The minimal examples above remain valid draft 1 documents. Draft 2 adds phrases, model-specific energy, integrated loudness, true peak, RGB and frequency-band waveforms. The optional ZIP profile carries high-resolution data as raw bytes. Python [generates the fixture](fixture.py) and the Node.js SDK reads it in CI.
 

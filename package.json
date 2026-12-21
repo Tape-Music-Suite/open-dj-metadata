@@ -17,7 +17,8 @@
     "examples",
     "INTEROP.md",
     "schema",
-    "fixture.py"
+    "fixture.py",
+    "MODEL.md"
   ],
   "repository": "https://github.com/Tape-Music-Suite/open-dj-metadata.git",
   "dependencies": {
