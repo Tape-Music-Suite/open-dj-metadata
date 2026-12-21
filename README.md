@@ -1,6 +1,6 @@
 # Open DJ Metadata
 
-**Working draft 0.1.0-draft.1** · [Specification](SPEC.md) · [JSON Schema](schema/djmeta-0.1.0-draft.1.json) · [Example track](examples/track.djmeta)
+**Working draft 0.1.0-draft.2** · [Specification](SPEC.md) · [JSON Schema](schema/djmeta-0.1.0-draft.2.json) · [Example track](examples/track.djmeta)
 
 Open DJ Metadata proposes a portable way to exchange the work behind a prepared track. A DJ can move a hand-corrected beat grid and loops between tools. A library manager can reuse tempo, musical key or a waveform overview without running the same analysis again.
 
@@ -15,7 +15,7 @@ A producer that only knows tempo can write this [complete minimal example](examp
 ```json
 {
   "format": "djmeta",
-  "version": "0.1.0-draft.1",
+  "version": "0.1.0-draft.2",
   "audio": {
     "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
     "sampleRate": 48000,
@@ -49,16 +49,25 @@ npm run validate -- examples/track.djmeta
 
 The CLI checks structure and cross-field rules for local fixtures. It does not open audio or verify musical accuracy. For other languages, use a JSON Schema 2020-12 implementation and apply the [semantic checks](SPEC.md#semantic-checks). The JavaScript code is optional.
 
-## Implementation roadmap
+## Detailed analysis and TypeScript SDK
 
-| Available in draft 1 | Open design work |
-|---|---|
-| File digest and explicit sample timeline | Matching across encodings and verifying alignment |
-| Tempo, major/minor key, peak overview | Phrases, energy, loudness, RGB and multiband peaks |
-| Explicit beat positions, cues, hot cues, loops | Multiple preparation sets and richer loop semantics |
-| Per-component provenance, partial documents | Content-addressed binary blocks and manifests |
+[Draft 2 manifest](examples/detail.djmeta) · [Portable ZIP](examples/detail.djmeta.zip) · [Interoperability notes](INTEROP.md)
 
-Discovery and transport belong in separate integrations. A file manager, a DJ application and a peer network can all exchange the same document. No protocol-specific identifiers belong in the base format.
+The minimal examples above remain valid draft 1 documents. Draft 2 adds phrases, model-specific energy, integrated loudness, true peak, RGB and frequency-band waveforms. The optional ZIP profile carries high-resolution data as raw bytes. Python [generates the fixture](fixture.py) and the Node.js SDK reads it in CI.
+
+Run `npm run validate -- examples/detail.djmeta.zip` after building. To try the SDK locally run `npm pack` and install the resulting tarball in a Node.js 22 ESM project. No registry install is required.
+
+```ts
+import { readFileSync } from 'node:fs'
+import { unpack, pack, type Track } from 'open-dj-metadata'
+
+const { track, blocks } = unpack(readFileSync('detail.djmeta.zip'))
+const metadata: Track = track
+console.log(metadata.components.loudness?.integratedLUFS)
+const portable = pack(metadata, blocks)
+```
+
+Use `validate(unknown)` for JSON manifests and `digest(bytes)` for SHA-256. Only unpacking checks the attached binary payloads. Validate untrusted input at your application boundary before invoking this local reference implementation.
 
 ## Get involved
 

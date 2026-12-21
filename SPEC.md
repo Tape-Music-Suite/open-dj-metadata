@@ -1,6 +1,8 @@
-# Open DJ Metadata format · 0.1.0-draft.1
+# Open DJ Metadata format · 0.1.0-draft.2
 
-This document and the [schema](schema/djmeta-0.1.0-draft.1.json) define draft 1. A conforming document must satisfy both. Report contradictions as specification bugs. The example validator is informative.
+This document and the [schema](schema/djmeta-0.1.0-draft.2.json) define draft 1. A conforming document must satisfy both. Report contradictions as specification bugs. The example validator is informative.
+
+Draft 2 preserves draft 1 component semantics. A reader dispatches by exact version to the [draft 1 schema](schema/djmeta-0.1.0-draft.1.json) or the draft 2 schema. To upgrade a valid draft 1 manifest, change its version only. Downgrading requires explicit removal of detail, phrases, energy and loudness. Report these losses to the user.
 
 ## Envelope
 
@@ -9,9 +11,9 @@ One UTF-8 JSON object, conventionally named `Track.flac.djmeta`. Filenames are h
 | Field | Rule |
 |---|---|
 | format | Literal string `djmeta` |
-| version | Exact string `0.1.0-draft.1` |
+| version | Exact string `0.1.0-draft.2` |
 | audio | Identity and timeline below |
-| components | One or more of the five named components |
+| components | One or more of the nine named components |
 
 The schema is closed. Writers must omit unknown values, never substitute zero for missing data. A reader must reject unsupported versions before applying data. It may consume a subset of a valid document. Missing components convey no deletion instructions. A rewriting tool should preserve untouched components or tell the user which will be lost.
 
@@ -51,3 +53,29 @@ After schema validation, enforce all of the following.
 Treat documents as untrusted. Enforce a byte limit before parsing, bound nesting and reject duplicate keys at ingress. The local example CLI uses JSON.parse and cannot detect duplicate keys. Render labels as plain text. A digest identifies a file but cannot establish that the submitted grid is correct.
 
 A safe importer previews conflicts, preserves local edits and records enough information to undo changes. Do not silently overwrite manual preparation. For sharing, build an allowlisted subset. Labels, hot cues, provenance and even file digests can disclose personal information. Get consent before transmission.
+
+## Draft 2 analysis
+
+Each new component carries the same source object as tempo. All are optional.
+
+- **phrases.segments** lists labeled half-open frame ranges in ascending order. Each requires 0 ≤ frame < endFrame ≤ frames. Gaps are allowed, overlaps are invalid. Labels are free text, for example intro, break or drop.
+- **energy.value** is a whole-track relative score from 0 to 1 inclusive, with higher meaning more energetic. The required model identifier must include the scale revision. Compare scores only within the same model. Do not equate this with loudness.
+- **loudness** uses method `BS.1770-4`. Report integrated programme loudness in LUFS as integratedLUFS and maximum true peak across channels in dBTP as truePeakDBTP. Omit the component when either measurement is unavailable or non-finite, including silence. Do not substitute sample peak.
+- **detail.levels** holds 1–16 independent views of the complete timeline. Each declares windowFrames, layout and the lowercase SHA-256 of its raw binary bytes. A view can be requested by digest independently. An overview remains usable without these blocks.
+
+### Binary layout
+
+A block is an interleaved array of unsigned 8-bit values without a header. Use the same window boundaries as waveform. Byte offset for window i and channel j is i × channels + j. The exact length is ceil(frames / windowFrames) × channels. No padding or audio samples.
+
+| Layout | Channels in storage order | Interpretation |
+|---|---|---|
+| rgb | Red, green, blue | Three sRGB display intensities from 0 to 255. No edgesHz. Color mapping is producer-specific. |
+| bands | Low to high | 3–33 strictly increasing edgesHz between zero and Nyquist define 2–32 adjacent bands. Each byte is the peak of that band after filtering using the overview quantization rule. Filter choice belongs to the source version. |
+
+For a three-band view with edges [0,250,4000,24000], bytes [12,45,90,8,7,6] encode two windows. The first low-band peak is 12. Do not infer band energies from RGB colors.
+
+### Portable package
+
+A `.djmeta.zip` uses standard ZIP with stored entries (method 0). One UTF-8 manifest.json at root plus exactly one file named `<sha256>.bin` for each distinct referenced digest. No directories, duplicate names, encryption, additional entries or external resources. Maximum archive size and total expanded size are each 64 MiB (67108864 bytes). Limit entry count to 17. Verify every referenced block against both its digest and expected length before use.
+
+A standalone JSON manifest can be validated without fetching blocks. Report absent blocks as unavailable. Never resolve a digest as an arbitrary path or URL. ZIP timestamps and entry order carry no meaning. The audio digest covers only the original audio file. Block digests cover only raw block bytes.

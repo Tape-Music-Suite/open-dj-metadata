@@ -1,12 +1,31 @@
 {
-  "name": "open-dj-metadata-reference",
-  "private": true,
+  "name": "open-dj-metadata",
   "type": "module",
   "scripts": {
-    "test": "node --test",
-    "validate": "node validate.js"
+    "test": "npm run build && node --test",
+    "validate": "node validate.js",
+    "build": "tsc && cp schema/*.json dist/",
+    "prepack": "npm run build"
+  },
+  "version": "0.1.0-draft.2",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "SPEC.md",
+    "examples",
+    "INTEROP.md",
+    "schema",
+    "fixture.py"
+  ],
+  "repository": "https://github.com/Tape-Music-Suite/open-dj-metadata.git",
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "fflate": "^0.8.4"
   },
   "devDependencies": {
-    "ajv": "^8.20.0"
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
   }
 }
