@@ -1,6 +1,6 @@
 # Open DJ Metadata format · 0.1.0-draft.2
 
-This document and the [schema](schema/djmeta-0.1.0-draft.2.json) define draft 1. A conforming document must satisfy both. Report contradictions as specification bugs. The example validator is informative.
+This document and the [schema](schema/djmeta-0.1.0-draft.2.json) define draft 2. A conforming document must satisfy both. Report contradictions as specification bugs. The example validator is informative.
 
 Draft 2 preserves draft 1 component semantics. A reader dispatches by exact version to the [draft 1 schema](schema/djmeta-0.1.0-draft.1.json) or the draft 2 schema. To upgrade a valid draft 1 manifest, change its version only. Downgrading requires explicit removal of detail, phrases, energy and loudness. Report these losses to the user.
 
