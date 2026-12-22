@@ -156,12 +156,12 @@
                 ],
                 "additionalProperties": false,
                 "properties": {
-                  "start_frame": {
+                  "frame": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 9007199254740991
                   },
-                  "end_frame": {
+                  "endFrame": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 9007199254740991
@@ -171,12 +171,12 @@
                     "minimum": 1,
                     "maximum": 32
                   },
-                  "time_signature_numerator": {
+                  "timeSignatureNumerator": {
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 64
                   },
-                  "time_signature_denominator": {
+                  "timeSignatureDenominator": {
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 64
