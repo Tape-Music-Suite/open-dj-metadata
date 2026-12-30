@@ -1,12 +1,36 @@
 # Open DJ Metadata
 
-**Working draft 0.1.0-draft.3** · [Specification](SPEC.md) · [JSON Schema](schema/djmeta-0.1.0-draft.3.json) · [Draft 3 example](examples/freeform.djmeta)
+**Analyze once, use everywhere.**
 
-Open DJ Metadata proposes a portable way to exchange the work behind a prepared track. A DJ can move a hand-corrected beat grid and loops between tools. A library manager can reuse tempo, musical key or a waveform overview without running the same analysis again.
+Open DJ Metadata is an open, vendor-neutral proposal for sharing audio analysis across applications. A music server can calculate a waveform once. A player, a DJ application and a video editor can each reuse it when they have the same audio file and a compatible timeline.
 
-A `.djmeta` file is a UTF-8 JSON document for one exact audio file. It carries no audio. Any application can read or write it, offline, in any language. There is no required account, server, SDK or discovery protocol.
+A `.djmeta` document carries metadata without the audio. It can contain a single result, such as tempo, or a collection of measurements and musical interpretations. Each component records its source so the receiving application can decide what to trust, keep or calculate locally.
 
-This is an experimental proposal. No vendor compatibility or adoption is implied. Expect breaking changes before stabilization.
+[Specification](SPEC.md) · [Per-file analysis checklist](ANALYSIS.md) · [Minimal example](examples/tempo.djmeta) · [Interoperability](INTEROP.md)
+
+[Analysis methods by component](ALGORITHMS.md) · [Seven decisions for the next draft](DESIGN.md)
+
+## Who can use it?
+
+| Application | Example use |
+|---|---|
+| Music players and self-hosted servers | Reuse waveform previews and loudness measurements across devices. |
+| Library managers and professional archives | Index tempo and key while retaining the origin of each result. |
+| DAWs and video editors | Use beat positions and phrase boundaries as editing guides. |
+| DJ applications | Move corrected grids, cues and loops between tools while keeping personal notes private. |
+| Audio researchers and analyzer developers | Compare results from different tools using separate documents for the same file. |
+
+## How reuse works
+
+1. **Identify the file.** Verify its digest, sample rate, frame count and decoder profile. A fingerprint can suggest a match across encodings. It cannot guarantee that cue positions line up.
+2. **Choose compatible components.** A player might need only a waveform. A library manager might need only BPM. Preserve local corrections and compute missing results as needed.
+3. **Choose what to share.** A producer can export analysis alone. Include personal preparation only when the owner chooses to share it.
+
+Any application can implement the format offline, in any language. The reference SDK is optional. The format requires no account, central service or particular discovery network.
+
+## Implementation status
+
+The format is experimental. The [reference SDK](index.ts) supports Drafts 1–3. Start with the [Draft 3 schema](schema/djmeta-0.1.0-draft.3.json) and [example](examples/freeform.djmeta). [Draft 4](schema/djmeta-0.1.0-draft.4.json) and [Draft 5](schema/djmeta-0.1.0-draft.5.json) are [discussion proposals](schema/flutttr-notes.md). The application examples above describe intended uses. External application compatibility remains unverified.
 
 ## New in Draft 3
 

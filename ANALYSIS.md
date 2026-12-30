@@ -2,6 +2,8 @@
 
 Start with one local audio file. A producer can supply just one component. The checklist is a menu of independent measurements and human contributions. Missing values mean unknown. Never invent zeroes to complete a record.
 
+See [methods and implementations](ALGORITHMS.md) for candidate producers and [design decisions](DESIGN.md) for proposed changes.
+
 ## What to collect
 
 | Field | How to obtain it | Before accepting it |
