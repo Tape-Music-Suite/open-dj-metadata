@@ -1,0 +1,159 @@
+{
+  "format": "djmeta",
+  "version": "0.1.0-draft.6",
+  "audio": {
+    "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "sampleRate": 48000,
+    "frames": 96000,
+    "decoder": "fixture-pcm-v1"
+  },
+  "components": {
+    "tempo": [
+      {
+        "id": "example:tempo",
+        "source": {
+          "id": "example:detector",
+          "type": "algorithm",
+          "name": "Example",
+          "version": "1"
+        },
+        "value": {
+          "bpm": 120
+        },
+        "createdAt": "2026-01-01T00:00:00Z",
+        "confidence": {
+          "score": 0.83,
+          "scale": "demo"
+        },
+        "reviews": [
+          {
+            "source": {
+              "id": "example:analyst",
+              "type": "human",
+              "name": "Example reviewer"
+            },
+            "procedure": "tap",
+            "version": "1",
+            "reference": "manual reference",
+            "outcome": "inconclusive"
+          }
+        ]
+      },
+      {
+        "id": "example:edit",
+        "source": {
+          "id": "example:analyst",
+          "type": "human",
+          "name": "Example reviewer"
+        },
+        "derivedFrom": "example:tempo",
+        "value": {
+          "bpm": 60
+        }
+      }
+    ],
+    "grid": [
+      {
+        "id": "example:grid",
+        "source": {
+          "id": "example:detector",
+          "type": "algorithm",
+          "name": "Example",
+          "version": "1"
+        },
+        "value": {
+          "segments": [
+            {
+              "startFrame": 0,
+              "endFrame": 96000,
+              "bpm": 120,
+              "timeSignatureNumerator": 4,
+              "timeSignatureDenominator": 4,
+              "beat": 1
+            }
+          ],
+          "beats": [
+            {
+              "startFrame": 0,
+              "beat": 1
+            },
+            {
+              "startFrame": 24000,
+              "beat": 2
+            },
+            {
+              "startFrame": 48000,
+              "beat": 3
+            },
+            {
+              "startFrame": 72000,
+              "beat": 4
+            }
+          ]
+        }
+      }
+    ],
+    "key": [
+      {
+        "id": "example:key",
+        "source": {
+          "id": "example:detector",
+          "type": "algorithm",
+          "name": "Example",
+          "version": "1"
+        },
+        "value": {
+          "tonic": 9,
+          "mode": "minor"
+        }
+      }
+    ],
+    "keyMap": [
+      {
+        "id": "example:keys",
+        "source": {
+          "id": "example:detector",
+          "type": "algorithm",
+          "name": "Example",
+          "version": "1"
+        },
+        "value": {
+          "segments": [
+            {
+              "startFrame": 0,
+              "endFrame": 48000,
+              "tonic": 9,
+              "mode": "minor"
+            },
+            {
+              "startFrame": 48000,
+              "endFrame": 96000,
+              "tonic": 0,
+              "mode": "major"
+            }
+          ]
+        }
+      }
+    ],
+    "waveform": [
+      {
+        "id": "example:overview",
+        "source": {
+          "id": "example:detector",
+          "type": "algorithm",
+          "name": "Example",
+          "version": "1"
+        },
+        "value": {
+          "windowFrames": 24000,
+          "peaks": [
+            112,
+            50,
+            210,
+            90
+          ]
+        }
+      }
+    ]
+  }
+}

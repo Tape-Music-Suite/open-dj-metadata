@@ -1,3 +1,12 @@
+import { validateAnalysis, validatePreparation, type Analysis, type Preparation } from './draft6.js'
+export * from './draft6.js'
+export type Document = Track | Analysis | Preparation
+export function validate(data:unknown):Document {
+  const d = data as Partial<Document> | null
+  if (d?.format === 'djprep') return validatePreparation(data)
+  if (d?.version === '0.1.0-draft.6') return validateAnalysis(data)
+  return validateLegacy(data)
+}
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -35,7 +44,7 @@ const ajv = new Ajv2020({ownProperties:true})
 const checks = [1,2,3].map(n => ajv.compile<Track>(JSON.parse(
   readFileSync(new URL('./djmeta-0.1.0-draft.' + n + '.json', import.meta.url),'utf8')
 )))
-export function validate(data:unknown):Track {
+export function validateLegacy(data:unknown):Track {
   const version = (data as Partial<Track> | null)?.version
   const draft3 = version === '0.1.0-draft.3'
   const check = draft3 ? checks[2] : version === '0.1.0-draft.1' ? checks[0] : checks[1]
@@ -90,20 +99,25 @@ export function digest(bytes:Uint8Array):string {
 }
 export type Blocks = Record<string,Uint8Array>
 const limit = 64 * 1024 * 1024
-function verify(track:Track, blocks:Blocks) {
+function verify(track:Track | Analysis, blocks:Blocks) {
   const expected = new Set<string>()
-  for (const level of track.components.detail?.levels ?? []) {
+  const levels = track.version === '0.1.0-draft.6'
+    ? track.components.detail?.flatMap(r => r.value.levels)
+    : track.components.detail?.levels
+  for (const level of levels ?? []) {
     const bytes = blocks[level.sha256]
     const channels = level.layout === 'rgb' ? 3 : level.edgesHz.length - 1
     if (!bytes || bytes.length !== channels * Math.ceil(track.audio.frames / level.windowFrames)
         || digest(bytes) !== level.sha256) throw Error('Missing or invalid waveform block')
     expected.add(level.sha256)
   }
+  if (expected.size > 16) throw Error('Too many binary blocks')
   if (Object.keys(blocks).length !== expected.size) throw Error('Extra block')
 }
 
-export function pack(track:Track, blocks:Blocks = {}):Uint8Array {
-  verify(validate(track),blocks)
+export function pack(track:Track | Analysis, blocks:Blocks = {}):Uint8Array {
+  if (validate(track).format !== 'djmeta') throw Error('Expected analysis')
+  verify(track,blocks)
   const files:Blocks = {'manifest.json':Buffer.from(JSON.stringify(track))}
   for (const [hash,bytes] of Object.entries(blocks)) files[hash+'.bin'] = bytes
   if (Object.values(files).reduce((n,b)=>n+b.length,0)>limit) throw Error('Package too large')
@@ -112,7 +126,7 @@ export function pack(track:Track, blocks:Blocks = {}):Uint8Array {
   return result
 }
 
-export function unpack(bytes:Uint8Array):{track:Track;blocks:Blocks} {
+export function unpack(bytes:Uint8Array):{track:Track | Analysis;blocks:Blocks} {
   if (bytes.length>limit) throw Error('Package too large')
   const names = new Set<string>()
   let total = 0
@@ -126,6 +140,7 @@ export function unpack(bytes:Uint8Array):{track:Track;blocks:Blocks} {
   }})
   if (!files['manifest.json']) throw Error('Missing manifest')
   const track = validate(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(files['manifest.json'])))
+  if (track.format !== 'djmeta') throw Error('Expected analysis')
   const blocks:Blocks = {}
   for (const name of names) if (name.endsWith('.bin')) blocks[name.slice(0,-4)] = files[name]
   verify(track,blocks)

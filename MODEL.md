@@ -1,6 +1,8 @@
 # Recording identity and DJ preparation
 
-**Discussion proposal for implementers.** The [Draft 3 wire format](SPEC.md) carries optional fingerprint and alignment evidence for one file. This diagram describes relationships an application may store locally. The identifiers below have local scope. No shared registry is required.
+> [Draft 6 specification](SPEC.md) · This earlier conceptual diagram describes local storage. Draft 6 separates analysis and performance and defers cross-file alignment.
+
+**Discussion proposal for implementers.** The [Draft 3 wire format](LEGACY.md) carries optional fingerprint and alignment evidence for one file. This diagram describes relationships an application may store locally. The identifiers below have local scope. No shared registry is required.
 
 ```mermaid
 erDiagram

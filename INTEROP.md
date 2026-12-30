@@ -1,5 +1,7 @@
 # Interoperability before adoption
 
+> [Draft 6 specification](SPEC.md) · The field tables below target earlier drafts. For Draft 6 unwrap each selected result.value, use startFrame and route personal cues to DJPREP. No vendor round trip is certified.
+
 A user should be able to exchange useful fields even if neither application implements djmeta. Start with an existing importer and keep any unrepresentable fields in a separate document. These are candidate mappings, not claims of tested adapters, affiliation or endorsement.
 
 | Existing interface | First mapping to test | Loss or decision to surface |

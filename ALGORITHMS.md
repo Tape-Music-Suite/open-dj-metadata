@@ -1,5 +1,7 @@
 # Audio analysis methods by component
 
+> [Draft 6 specification](SPEC.md) · Draft 6 adds per-result sources, derivations and reviews. The catalog also covers methods outside the schema.
+
 A non-exhaustive reference for implementers. This is a catalog of alternatives, not a required processing pipeline or a list of supported SDK detectors. The SDK validates metadata. New measurements listed here do not automatically become Draft 3 fields.
 
 **Record the method behind the result.** A library can implement several algorithms. A model can have multiple checkpoints. A display color can encode a vendor-specific mapping. Where the producer does not disclose its method, preserve product, version, original field, units and import method. Leave unknown internals unknown. Do not assign a public algorithm to a commercial product by resemblance.

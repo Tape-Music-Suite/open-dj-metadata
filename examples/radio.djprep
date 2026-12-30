@@ -1,0 +1,21 @@
+{
+  "format": "djprep",
+  "version": "0.1.0-draft.6",
+  "audio": {
+    "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "sampleRate": 48000,
+    "frames": 96000,
+    "decoder": "fixture-pcm-v1"
+  },
+  "id": "example:radio",
+  "name": "Radio",
+  "preparation": {
+    "cuePoints": [
+      {
+        "kind": "hotCue",
+        "startFrame": 24000,
+        "slot": 1
+      }
+    ]
+  }
+}

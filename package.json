@@ -5,9 +5,10 @@
     "test": "npm run build && node --test",
     "validate": "node validate.js",
     "build": "tsc && cp schema/*.json dist/",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "schemas": "node schema/build-draft6.mjs"
   },
-  "version": "0.1.0-draft.3",
+  "version": "0.1.0-draft.6",
   "license": "MIT",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -21,7 +22,8 @@
     "MODEL.md",
     "ANALYSIS.md",
     "ALGORITHMS.md",
-    "DESIGN.md"
+    "DESIGN.md",
+    "LEGACY.md"
   ],
   "repository": "https://github.com/Tape-Music-Suite/open-dj-metadata.git",
   "dependencies": {

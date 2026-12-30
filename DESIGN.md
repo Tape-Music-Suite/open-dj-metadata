@@ -1,6 +1,8 @@
 # Decisions for the next draft
 
-Discussion document. [Draft 3](SPEC.md) remains the reference implementation. [Draft 4](schema/djmeta-0.1.0-draft.4.json) and [Draft 5](schema/djmeta-0.1.0-draft.5.json) are proposals. The following recommendations are open for review. They do not introduce new accepted fields.
+> [Draft 6 specification](SPEC.md) · Historical rationale for Draft 6. The published draft keeps the existing binary layouts and defers canonical PCM, stereo views and cross-file alignment.
+
+Discussion document. [Draft 3](LEGACY.md) was the reference implementation. [Draft 4](schema/djmeta-0.1.0-draft.4.json) and [Draft 5](schema/djmeta-0.1.0-draft.5.json) are proposals. The following recommendations are open for review. They do not introduce new accepted fields.
 
 **Analyze once, use everywhere.** DJMETA describes the audio. DJPREP describes how someone intends to perform with it. Both should work offline and independently. Sidecars are optional. A library may keep the same information in a database. Playlists, set ordering and relationships between songs are outside scope.
 

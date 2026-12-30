@@ -1,0 +1,68 @@
+{
+  "format": "djprep",
+  "version": "0.1.0-draft.6",
+  "audio": {
+    "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "sampleRate": 48000,
+    "frames": 96000,
+    "decoder": "fixture-pcm-v1"
+  },
+  "id": "example:festival",
+  "name": "Festival",
+  "resultRefs": [
+    "example:grid"
+  ],
+  "preparation": {
+    "grid": {
+      "segments": [
+        {
+          "startFrame": 0,
+          "endFrame": 96000,
+          "bpm": 120,
+          "timeSignatureNumerator": 4,
+          "timeSignatureDenominator": 4,
+          "beat": 1
+        }
+      ],
+      "beats": [
+        {
+          "startFrame": 0,
+          "beat": 1
+        },
+        {
+          "startFrame": 24000,
+          "beat": 2
+        },
+        {
+          "startFrame": 48000,
+          "beat": 3
+        },
+        {
+          "startFrame": 72000,
+          "beat": 4
+        }
+      ]
+    },
+    "cuePoints": [
+      {
+        "kind": "hotCue",
+        "startFrame": 48000,
+        "loop": true,
+        "endFrame": 96000,
+        "slot": 1,
+        "color": "#FF5500",
+        "label": "Repeat"
+      },
+      {
+        "kind": "mixIn",
+        "startFrame": 0
+      }
+    ],
+    "annotations": [
+      {
+        "label": "Transition",
+        "text": "Keep this loop short."
+      }
+    ]
+  }
+}

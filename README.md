@@ -6,9 +6,9 @@ Open DJ Metadata is an open, vendor-neutral proposal for sharing audio analysis 
 
 A `.djmeta` document carries metadata without the audio. It can contain a single result, such as tempo, or a collection of measurements and musical interpretations. Each component records its source so the receiving application can decide what to trust, keep or calculate locally.
 
-[Specification](SPEC.md) · [Per-file analysis checklist](ANALYSIS.md) · [Minimal example](examples/tempo.djmeta) · [Interoperability](INTEROP.md)
+[Specification](SPEC.md) · [Per-file analysis checklist](ANALYSIS.md) · [Minimal example](examples/minimal.djmeta) · [Interoperability](INTEROP.md)
 
-[Analysis methods by component](ALGORITHMS.md) · [Seven decisions for the next draft](DESIGN.md)
+[Analysis methods by component](ALGORITHMS.md) · [Design rationale](DESIGN.md)
 
 ## Who can use it?
 
@@ -28,24 +28,25 @@ A `.djmeta` document carries metadata without the audio. It can contain a single
 
 Any application can implement the format offline, in any language. The reference SDK is optional. The format requires no account, central service or particular discovery network.
 
-## Implementation status
+## Draft 6
 
-The format is experimental. The [reference SDK](index.ts) supports Drafts 1–3. Start with the [Draft 3 schema](schema/djmeta-0.1.0-draft.3.json) and [example](examples/freeform.djmeta). [Draft 4](schema/djmeta-0.1.0-draft.4.json) and [Draft 5](schema/djmeta-0.1.0-draft.5.json) are [discussion proposals](schema/flutttr-notes.md). The application examples above describe intended uses. External application compatibility remains unverified.
+**DJMETA describes the audio. DJPREP describes the performance.** Both use the same audio identity and work independently. Sidecars are optional.
 
-## New in Draft 3
+| Document | Example | Schema |
+|---|---|---|
+| Analysis with multiple results, sources and corrections | [Analysis](examples/analysis.djmeta) | [DJMETA](schema/djmeta-0.1.0-draft.6.json) |
+| One portable personal profile per document | [Festival](examples/festival.djprep) · [Radio](examples/radio.djprep) | [DJPREP](schema/djprep-0.1.0-draft.6.json) |
 
-[Per-file analysis checklist](ANALYSIS.md) · [Data model](MODEL.md) · [Interoperability](INTEROP.md)
-
-Add free-form notes to a track, point or interval. Keep hot loop slots alongside hot cues. Optional fingerprints and directional alignment hints help identify candidates for review. Exact file checks still govern automatic reuse.
+The experimental SDK validates Draft 6 and legacy Drafts 1–3. Drafts 4 and 5 remain discussion proposals. See [migration guidance](SPEC.md#migration). External application compatibility remains unverified.
 
 ## Start with one component
 
-A producer that only knows tempo can write this [complete minimal example](examples/tempo.djmeta).
+A producer that only knows tempo can write this [complete minimal example](examples/minimal.djmeta).
 
 ```json
 {
   "format": "djmeta",
-  "version": "0.1.0-draft.3",
+  "version": "0.1.0-draft.6",
   "audio": {
     "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
     "sampleRate": 48000,
@@ -53,19 +54,25 @@ A producer that only knows tempo can write this [complete minimal example](examp
     "decoder": "fixture-pcm-v1"
   },
   "components": {
-    "tempo": {
-      "source": {
-        "name": "Example",
-        "version": "1",
-        "method": "automatic"
-      },
-      "bpm": 120
-    }
+    "tempo": [
+      {
+        "id": "example:tempo",
+        "source": {
+          "id": "example:detector",
+          "type": "algorithm",
+          "name": "Example",
+          "version": "1"
+        },
+        "value": {
+          "bpm": 120
+        }
+      }
+    ]
   }
 }
 ```
 
-The [full fixture](examples/track.djmeta) describes two synthetic seconds at 120 BPM. At 48 kHz, beat three starts at frame 48000. The loop runs from there to the end of the clip. Both examples use a placeholder digest.
+All examples use synthetic data.
 
 ## Try the reference validator
 
@@ -74,7 +81,8 @@ With Node.js 22 and npm, run the following from the repository root.
 ```sh
 npm ci
 npm test
-npm run validate -- examples/freeform.djmeta
+npm run validate -- examples/analysis.djmeta
+npm run validate -- examples/festival.djprep
 ```
 
 The CLI checks structure and cross-field rules for local fixtures. It does not open audio or verify musical accuracy. For other languages, use a JSON Schema 2020-12 implementation and apply the [semantic checks](SPEC.md#semantic-checks). The JavaScript code is optional.
@@ -83,21 +91,21 @@ The CLI checks structure and cross-field rules for local fixtures. It does not o
 
 [Draft 2 manifest](examples/detail.djmeta) · [Portable ZIP](examples/detail.djmeta.zip) · [Interoperability notes](INTEROP.md) · [Proposed data model](MODEL.md)
 
-The linked tempo and track fixtures retain Draft 1 for compatibility. The inline example uses Draft 3. Draft 2 adds phrases, model-specific energy, integrated loudness, true peak, RGB and frequency-band waveforms. The optional ZIP profile carries high-resolution data as raw bytes. Python [generates the fixture](fixture.py) and the Node.js SDK reads it in CI.
+Run `npm run schemas` to regenerate the two standalone schemas. The optional ZIP profile carries high-resolution data as raw bytes. Python [generates a legacy fixture](fixture.py) and the SDK tests reuse its blocks with Draft 6.
 
 Run `npm run validate -- examples/detail.djmeta.zip` after building. To try the SDK locally run `npm pack` and install the resulting tarball in a Node.js 22 ESM project. No registry install is required.
 
 ```ts
 import { readFileSync } from 'node:fs'
-import { unpack, pack, type Track } from 'open-dj-metadata'
+import { unpack, pack, validate } from 'open-dj-metadata'
 
 const { track, blocks } = unpack(readFileSync('detail.djmeta.zip'))
-const metadata: Track = track
-console.log(metadata.components.loudness?.integratedLUFS)
+const profile = validate(JSON.parse(readFileSync('festival.djprep', 'utf8')))
+if (profile.format === 'djprep') console.log(profile.preparation.cuePoints)
 const portable = pack(metadata, blocks)
 ```
 
-Use `validate(unknown)` for JSON manifests and `digest(bytes)` for SHA-256. Only unpacking checks the attached binary payloads. Validate untrusted input at your application boundary before invoking this local reference implementation.
+Use `validate(unknown)` for JSON manifests and `digest(bytes)` for SHA-256. Packing and unpacking check the attached binary payloads. Validate untrusted input at your application boundary before invoking this local reference implementation.
 
 ## Get involved
 

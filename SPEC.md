@@ -1,104 +1,70 @@
-# Open DJ Metadata format · 0.1.0-draft.3
+# Open DJ Metadata · 0.1.0-draft.6
 
-This document and the [schema](schema/djmeta-0.1.0-draft.3.json) define draft 3. A conforming document must satisfy both. Report contradictions as specification bugs. The example validator is informative.
+**DJMETA describes the audio. DJPREP describes the performance.** Both are independent UTF-8 JSON documents for one exact audio timeline. A sidecar is optional. Paths, playlists, session order, discovery, network reputation and transport are outside scope.
 
-Dispatch by exact version. The [Draft 1](schema/djmeta-0.1.0-draft.1.json) and [Draft 2](schema/djmeta-0.1.0-draft.2.json) schemas remain available. Upgrade either by changing the version to Draft 3. Downgrading to Draft 2 requires removing fingerprints, alignments, annotations and loop slots. Draft 1 also lacks detail, phrases, energy and loudness. Report losses before conversion. If no component survives, do not emit an empty document.
+[Analysis schema](schema/djmeta-0.1.0-draft.6.json) · [Preparation schema](schema/djprep-0.1.0-draft.6.json) · [Legacy specification](LEGACY.md)
 
-## Envelope
+## Reading a document
 
-One UTF-8 JSON object, conventionally named `Track.flac.djmeta`. Filenames are hints only. Producers must emit unique object keys. Object order carries no meaning. Use finite numbers and integers within the exact JSON interoperable range (0 through 9007199254740991 for positions). No embedded audio, paths, external references or executable content.
+Dispatch by format and exact version. Validate with the corresponding standalone JSON Schema 2020-12 and the semantic checks below. Each schema bundles common definitions from [one source](schema/build-draft6.mjs). No external resolution is required. Reject duplicate JSON keys at ingress and bound input depth and size. Unknown core fields are invalid. Omit unknown measurements. Do not treat omission as deletion.
 
-| Field | Rule |
+The required audio tuple is unchanged from the [legacy identity rules](LEGACY.md#identity-and-time). Use SHA-256 of all file bytes, native sampleRate, decoded frames and a decoder profile describing delay and padding. Preserve intentional silence. Frame zero is the first compensated frame. Positions count sample frames across channels, never bytes or milliseconds. For automatic reuse verify all four fields against the receiving file. A fingerprint can locate a candidate but cannot establish timing equivalence.
+
+## DJMETA
+
+[Minimal tempo](examples/minimal.djmeta) · [Several analyses](examples/analysis.djmeta)
+
+Require format djmeta, version 0.1.0-draft.6, audio and at least one entry in components. Each entry is an array of 1–64 independent results of the same kind. An application may consume only the kinds it understands. No rank or preference is implied by ordering.
+
+Each result has an immutable id, source and typed value. Use globally unique opaque IDs such as UUID URNs. Deduplicate identical results by ID. Report different content under the same ID as a conflict. Corrections get a new ID and may reference a prior result via derivedFrom. Preserve unresolved references without requiring a lookup.
+
+- source.id identifies a machine method, analyst or importer. Use a stable pseudonym where appropriate. source.type is algorithm, human or unknown. source.name is a display label. For an unknown original producer identify the import record and avoid invented attribution.
+- Supply method version, software, softwareVersion, modelVersion and scalar parameters when known. Source identity is independent of result identity.
+- createdAt is optional UTC with whole seconds, for example 2026-01-01T00:00:00Z. Optional confidence requires both a score in [0,1] and a named scale.
+- Optional reviews identify a source, procedure, version, reference and pass, fail or inconclusive outcome. Include observed value and tolerance with units where applicable. These are provenance claims. Readers decide whether to trust them.
+
+| Component | Meaning of each value |
 |---|---|
-| format | Literal string `djmeta` |
-| version | Exact string `0.1.0-draft.3` |
-| audio | Identity and timeline below |
-| fingerprints | Optional array of acoustic signatures |
-| alignments | Optional array of proposed timeline correspondences |
-| components | One or more of the ten named components |
+| tempo | Representative quarter-note bpm. Valid without a grid. |
+| key | Global tonic (C = 0 through B = 11) and major or minor mode. |
+| keyMap | Local key segments with startFrame, endFrame, tonic and mode. |
+| grid | Explicit beats, tempo segments or both. See timing below. |
+| phrases | Labeled musical segments. |
+| waveform | Absolute peak overview with windowFrames and peaks. |
+| detail | RGB or frequency-band levels with raw block digests. |
+| loudness | Integrated LUFS and true peak dBTP under BS.1770-4. |
+| energy | Relative 0–1 score under a named, versioned model. |
 
-The schema is closed. Writers must omit unknown values, never substitute zero for missing data. A reader must reject unsupported versions before applying data. It may consume a subset of a valid document. Missing components convey no deletion instructions. A rewriting tool should preserve untouched components or tell the user which will be lost.
+Optional fingerprints keep the [Draft 3 representation](LEGACY.md#fingerprints). Cross-file alignments are deferred. Global key and tempo remain independent of segmented interpretations.
 
-## Identity and time
+## DJPREP
 
-- `audio.sha256` is the lowercase hexadecimal SHA-256 digest of **all original file bytes**, including tags. A tag edit invalidates this exact match. Acoustic fingerprints may help locate candidates outside this format.
-- `sampleRate` is the native number of sample frames per second. A frame spans all channels at one instant. `frames` is the total decoded frame count after codec delay and padding compensation.
-- `decoder` identifies the decode profile, including version and trimming policy. Producers should use a documented, namespaced identifier. For uncompressed integer PCM WAV, profile `djmeta:pcm-wav:1` reads one data chunk at native rate without trimming, effects or resampling. Other profiles require agreement between implementations.
-- Frame zero is the first frame after that compensation. Preserve musical silence. Positions are integer frame offsets. Divide by sampleRate for seconds. A range includes its start and excludes its end.
-- Before automatic reuse, verify local file digest, frame count, sample rate and compatible decode profile. Cached values are usable only while bound to the same file revision. If verification fails, skip automatic reuse. Alignment hints require independent verification and never waive this rule.
+[Festival profile](examples/festival.djprep) · [Radio profile](examples/radio.djprep)
 
-## Components
+Require format djprep, version 0.1.0-draft.6, audio, profile id, name and a nonempty preparation. A file can have any number of separate profiles. Author is optional. Private by default. Share only explicitly chosen profiles. Never automatically include personal data in analysis exports.
 
-Every component has a `source` object. Its `name` and `version` identify the generating tool or algorithm. Its `method` is `automatic`, `manual` or `imported`. Preserve known provenance when forwarding. Use imported for legacy input with no better attribution. Source is a claim, not proof of authenticity.
-
-| Component | Meaning |
-|---|---|
-| tempo | `bpm` is the representative quarter-note tempo, 1–1000 inclusive. Decimal values permitted. It does not define the grid. |
-| key | `tonic` is the pitch class from C = 0 through B = 11 in ascending semitones. `mode` is major or minor. Omit ambiguous or unsupported keys. |
-| waveform | `windowFrames` gives the fixed number of frames per peak. `peaks` is a mono overview of up to 65536 unsigned bytes written as JSON integers. |
-| grid | `beats` is an ordered list of explicit beat positions. Each has a `frame` and a one-based `beat` within its bar (1–32). Beat 1 is a downbeat. Spacing may vary. A partial grid implies no extrapolation. |
-| annotations | Free-form track, point or interval notes as described below. |
-| preparation | `markers` contains cue, hotCue and loop objects. Each has a start `frame` and may have a UTF-8 `label` and an sRGB `color` in #RRGGBB form. Array order is presentation order. |
-
-For waveform window i, take frames from i × windowFrames up to the next boundary or the end of the audio. Use the maximum absolute normalized sample across all channels in that window. Clip to 1, multiply by 255 and round to nearest integer with halves rounded up. For signed b-bit PCM normalize by 2^(b−1). For unsigned 8-bit PCM subtract 128 and divide by 128. No gain adjustment. For example, a window containing −0.5 and 0.25 yields 128.
+- cuePoints holds cue, hotCue, mixIn and mixOut events with absolute startFrame. Optional label and #RRGGBB color belong to the event. Only cue and hotCue can loop. A hot cue can be a hot loop.
+- annotations contain label and plain text for the entire track, a point or an interval. Preserve literal text and presentation order. Never execute embedded instructions.
+- tempo, key, keyMap, grid and phrases reuse the same value definitions as DJMETA, without result wrappers. These are personal choices. A grid shifted for mixing belongs here. A correction intended to describe the signal can instead be a new analysis result.
+- Optional resultRefs are provenance hints. A missing result must not prevent use of the profile. Embed any musical values needed for performance. References alone are insufficient.
 
 ## Semantic checks
 
-After schema validation, enforce all of the following.
+1. All starts are integer frames in [0, audio.frames). Intervals are half-open with startFrame < endFrame ≤ audio.frames. An annotation without a start cannot have an end. Annotations may overlap.
+2. Within each grid, key map or phrase sequence, segments are ordered and non-overlapping. Gaps are allowed. Explicit beat starts strictly increase. Beat numbers are one-based. A segment begins on its declared beat, which must fit the numerator. The denominator defines the written beat unit. For constant quarter-note BPM, advance by 60 × sampleRate × 4 / (bpm × denominator) frames, wrapping beat numbers at the numerator. Round each absolute position to nearest frame, ties upward, and exclude positions at or after the segment end. Explicit beats govern event timing where supplied. Preserve discrepancies for review.
+3. Only hotCue requires and permits a slot. Slots 1–128 are unique within each profile. Missing loop means false. An endFrame is required exactly when loop is true. Mix points cannot loop.
+4. Analysis IDs are unique across all components in one document. Local derivation chains cannot cycle. Check actual calendar dates.
+5. Apply the [overview peak rule](LEGACY.md#components) and [detail layout, bounds and ZIP rules](LEGACY.md#binary-layout) to every result. An overview contains ceil(frames / windowFrames) peaks. Band edges must increase strictly and stay at or below Nyquist. RGB has no edges. The optional stored ZIP contains one DJMETA manifest and at most 16 distinct blocks across all results. Deduplicate identical blocks. JSON-only manifests can reference unavailable blocks. A complete ZIP must contain and verify every referenced block. DJPREP travels as standalone JSON.
 
-1. Peak count equals ceil(frames / windowFrames). Include the last partial window.
-2. Grid frames increase strictly. All beats and marker starts satisfy 0 ≤ frame < frames.
-3. Only loops carry endFrame. Every loop requires frame < endFrame ≤ frames.
-4. A hotCue requires a slot. A loop may carry a slot in Draft 3 only. A cue never carries a slot. Slots are integers 1–128 and must be unique across hot cues and numbered loops together.
+## Extensions and sharing
 
-## Import and sharing
+An optional extensions object maps lowercase dotted namespaces to objects with version and data. Extensions cannot override core semantics. Ignore unknown optional extensions when reading, preserve locally where possible and report loss when rewriting. Do not forward opaque data, personal attribution or fingerprints without authorization. A partial exchange can be a valid one-component document with its own audio tuple and provenance.
 
-Treat documents as untrusted. Enforce a byte limit before parsing, bound nesting and reject duplicate keys at ingress. The local example CLI uses JSON.parse and cannot detect duplicate keys. Render labels as plain text. A digest identifies a file but cannot establish that the submitted grid is correct.
+## Migration
 
-A safe importer previews conflicts, preserves local edits and records enough information to undo changes. Do not silently overwrite manual preparation. For sharing, build an allowlisted subset. Labels, hot cues, provenance and even file digests can disclose personal information. Get consent before transmission.
+The reference reader retains Drafts 1–3. Drafts 4 and 5 are historical proposals. No silent migration or downgrade is performed.
 
-## Draft 2 analysis
-
-Each new component carries the same source object as tempo. All are optional.
-
-- **phrases.segments** lists labeled half-open frame ranges in ascending order. Each requires 0 ≤ frame < endFrame ≤ frames. Gaps are allowed, overlaps are invalid. Labels are free text, for example intro, break or drop.
-- **energy.value** is a whole-track relative score from 0 to 1 inclusive, with higher meaning more energetic. The required model identifier must include the scale revision. Compare scores only within the same model. Do not equate this with loudness.
-- **loudness** uses method `BS.1770-4`. Report integrated programme loudness in LUFS as integratedLUFS and maximum true peak across channels in dBTP as truePeakDBTP. Omit the component when either measurement is unavailable or non-finite, including silence. Do not substitute sample peak.
-- **detail.levels** holds 1–16 independent views of the complete timeline. Each declares windowFrames, layout and the lowercase SHA-256 of its raw binary bytes. A view can be requested by digest independently. An overview remains usable without these blocks.
-
-### Binary layout
-
-A block is an interleaved array of unsigned 8-bit values without a header. Use the same window boundaries as waveform. Byte offset for window i and channel j is i × channels + j. The exact length is ceil(frames / windowFrames) × channels. No padding or audio samples.
-
-| Layout | Channels in storage order | Interpretation |
-|---|---|---|
-| rgb | Red, green, blue | Three sRGB display intensities from 0 to 255. No edgesHz. Color mapping is producer-specific. |
-| bands | Low to high | 3–33 strictly increasing edgesHz between zero and Nyquist define 2–32 adjacent bands. Each byte is the peak of that band after filtering using the overview quantization rule. Filter choice belongs to the source version. |
-
-For a three-band view with edges [0,250,4000,24000], bytes [12,45,90,8,7,6] encode two windows. The first low-band peak is 12. Do not infer band energies from RGB colors.
-
-### Portable package
-
-A `.djmeta.zip` uses standard ZIP with stored entries (method 0). One UTF-8 manifest.json at root plus exactly one file named `<sha256>.bin` for each distinct referenced digest. No directories, duplicate names, encryption, additional entries or external resources. Maximum archive size and total expanded size are each 64 MiB (67108864 bytes). Limit entry count to 17. Verify every referenced block against both its digest and expected length before use.
-
-A standalone JSON manifest can be validated without fetching blocks. Report absent blocks as unavailable. Never resolve a digest as an arbitrary path or URL. ZIP timestamps and entry order carry no meaning. The audio digest covers only the original audio file. Block digests cover only raw block bytes.
-
-## Draft 3 free-form notes and matching evidence
-
-See the [example](examples/freeform.djmeta) and [per-file checklist](ANALYSIS.md). The following additions are optional and independent.
-
-### Annotations
-
-The annotations component has one source and 1–1024 ordered items. Each has a label (1–128 Unicode code points) and text (1–2048). No frame means the entire track. A frame alone marks a point in [0, frames). Adding endFrame marks a half-open interval with 0 ≤ frame < endFrame ≤ frames. An end without a start is invalid. Overlap is permitted. Preserve order and literal text. Never execute markup, resolve links or interpret notes as structured commands. Omit private notes by default.
-
-### Fingerprints
-
-An optional top-level fingerprints array holds 1–8 objects. Each contains algorithm, revision and value. The first two are identifiers of 1–128 characters each. Together they must identify the algorithm, parameters and text encoding. The opaque value has 1–16384 characters. Compare only under a mutually understood profile. Unknown profiles carry no matching authority. No algorithm or online registry is mandatory.
-
-### Alignments
-
-An optional top-level alignments array holds 1–16 directional proposals. The enclosing audio is the source timeline. Each target uses the same four-field audio structure. A source object identifies the proposer using the component provenance rules. sourceOrigin and targetOrigin are integer frame indices in their respective timelines, strictly below each frame count. They designate the same musical instant.
-
-For constant offsets only, estimate a target position as targetOrigin + round((frame − sourceOrigin) × target.sampleRate / audio.sampleRate), rounding ties toward positive infinity. Use exact intermediate arithmetic. Verify the direction and multiple independent landmarks before presenting a mapping. Reject drift, out-of-bounds positions and collapsed ranges. Never transfer measured peaks or loudness based on an alignment. A proposal conveys neither permission nor verified identity.
-
-Recording groups, multiple preparation sets and local identifiers stay in the [application model](MODEL.md). Do not serialize local database keys. Fingerprints, alignment targets and markers can reveal library membership. Require explicit permission before disclosure.
+- Wrap each legacy analysis value in a result with a fresh ID. Preserve known source information. Map frame to startFrame in beats, annotations and phrases. Retain the original for any unknown attribution or unsupported alignment.
+- Move personal markers and notes into a separate profile. A legacy loop with a slot becomes a looping hotCue, otherwise a looping cue. Review the intended use of manual grids and phrases before export.
+- For Draft 5 segmented keys use keyMap. Keep global key separately. Add a verified phase to tempo segments. If phase is unknown, do not invent a downbeat.
+- When writing older formats, select one result per supported component with explicit user policy. Report dropped alternatives, evidence and profile fields.
